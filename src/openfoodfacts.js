@@ -1,6 +1,6 @@
 // Open Food Facts — a free, open, crowd-sourced database. No API key, no server of our own.
 // Please keep requests modest (their search endpoint allows ~10 requests/min per user).
-const UA = 'Thali/1.0 (open-source personal nutrition tracker)';
+const UA = 'Nutramax/1.0 (open-source personal nutrition tracker)';
 const FIELDS = 'code,product_name,product_name_en,brands,nutriments,serving_size,serving_quantity';
 
 function num(v) {
@@ -29,8 +29,43 @@ function normalize(p) {
     fat: +num(n.fat_100g).toFixed(1),
     fiber: +num(n.fiber_100g).toFixed(1),
     servings,
+    micro: microFromOff(n),
     source: 'off',
   };
+}
+
+// OFF stores minerals and vitamins in grams per 100 g; convert to our units.
+// Only nutrients the label actually lists are kept, so missing ≠ zero.
+const OFF_MICRO = [
+  ['sugar', 'sugars_100g', 1],
+  ['satFat', 'saturated-fat_100g', 1],
+  ['chol', 'cholesterol_100g', 1000],
+  ['sodium', 'sodium_100g', 1000],
+  ['potassium', 'potassium_100g', 1000],
+  ['calcium', 'calcium_100g', 1000],
+  ['iron', 'iron_100g', 1000],
+  ['magnesium', 'magnesium_100g', 1000],
+  ['zinc', 'zinc_100g', 1000],
+  ['vitA', 'vitamin-a_100g', 1e6],
+  ['vitC', 'vitamin-c_100g', 1000],
+  ['vitD', 'vitamin-d_100g', 1e6],
+  ['b12', 'vitamin-b12_100g', 1e6],
+  ['folate', 'vitamin-b9_100g', 1e6],
+];
+
+function microFromOff(n) {
+  const out = {};
+  let any = false;
+  for (const [key, field, mult] of OFF_MICRO) {
+    let raw = n[field];
+    if (key === 'folate' && raw == null) raw = n['folates_100g'];
+    if (raw == null || raw === '') continue;
+    const v = Number(raw) * mult;
+    if (!Number.isFinite(v) || v < 0) continue;
+    out[key] = +v.toFixed(v >= 10 ? 1 : 3);
+    any = true;
+  }
+  return any ? out : undefined;
 }
 
 async function getJson(url) {

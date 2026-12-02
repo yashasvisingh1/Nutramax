@@ -17,7 +17,7 @@ function Row({ f, onPress }) {
       </View>
       <Text style={S.label} numberOfLines={1}>
         {f.brand ? f.brand + ' · ' : ''}
-        {f.servings[0].label} · {f.source === 'off' ? 'Open Food Facts' : f.source === 'custom' ? 'My food' : 'Thali list'}
+        {f.servings[0].label} · {f.source === 'off' ? 'Open Food Facts' : f.source === 'custom' ? 'My food' : 'Nutramax list'}
       </Text>
     </Pressable>
   );
@@ -77,6 +77,7 @@ export default function AddFood({ navigation, route }) {
           <Button title="Scan barcode" kind="ghost" style={{ flex: 1 }} onPress={() => navigation.navigate('Scanner', { date, meal })} />
           <Button title="Create food" kind="ghost" style={{ flex: 1 }} onPress={() => navigation.navigate('CustomFood', { date, meal })} />
         </View>
+        <Button title="Speak a meal" kind="ghost" style={{ marginTop: 8 }} onPress={() => navigation.navigate('Voice', { date })} />
       </View>
 
       {loading ? (

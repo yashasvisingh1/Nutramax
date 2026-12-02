@@ -1,56 +1,70 @@
-# Thali: a free calorie and macro coach
+# Nutramax: a free calorie, macro and micronutrient coach
 
 A HealthifyMe/MacroFactor-style tracker for Android and iOS, built with Expo (React Native).
-It has **no backend**. Your profile, logs, weights and targets are stored on the phone (AsyncStorage) and all maths runs on the phone.
+It has **no backend**. Your profile, logs, weights and targets are stored on the phone (AsyncStorage), and all maths runs on the phone.
 
 ## Features
 - Onboarding → calorie and macro targets (Mifflin–St Jeor BMR × activity, goal rate in kg/week, protein 1.8–2.0 g/kg)
-- Food diary by meal (Breakfast, Lunch, Snacks, Dinner) with a calorie ring and protein/carbs/fat/fibre bars
-- ~160 built-in Indian and everyday foods with real servings (roti, katori, idli, plate…). Works offline.
+- Food diary by meal with a calorie ring and protein/carbs/fat/fibre bars
+- **Micronutrients**: sugar, saturated fat, cholesterol, sodium, potassium, calcium, iron, magnesium, zinc, and vitamins A, C, D, B12
+  and folate, tracked against ICMR-NIN 2020 needs and WHO/ICMR limits, per day or as a 7-day average
+- **Speak a meal (English)**: say "2 rotis and a katori of dal for lunch". The phone's speech service turns it into text,
+  Nutramax matches foods, amounts and the meal on-device, and you confirm before it saves.
+- 159 built-in Indian and everyday foods with real servings and micronutrients. Works offline.
 - Online search and **barcode scanning** via Open Food Facts (free, no API key)
-- Custom foods (per 100 g or per serving, optionally linked to a barcode), quick add, recents, copy previous day
+- Custom foods (per 100 g or per serving, optional micronutrients, optional barcode link), quick add, recents, copy previous day
 - Water and weigh-in tracking
-- **Adaptive expenditure (MacroFactor-style)**: from the last 21 days of intake and weigh-ins it works out what you actually burn
-  (avg intake − weight change × 7700 kcal/kg), blends that with the previous estimate, and a weekly check-in updates your targets
-- Smoothed trend-weight chart, 7-day calorie chart
-- Manual target override, export/restore backup as text, erase all
+- **Adaptive expenditure (MacroFactor-style)**: weekly check-ins update your targets from your actual intake and weight trend
+- **Groups (peer-to-peer, no Nutramax server)**: create a group, invite people by QR or code, and see each other's daily
+  calories vs target, streaks, weekly weight change and meals, plus a group chat
+- Export/restore a backup as text, manual target override, erase all
 
-## Run it on your phone (5 minutes)
-1. Install Node.js 20+.
-2. In this folder:
-   ```bash
-   npm install
-   npx expo install --fix     # aligns package versions with your Expo SDK
-   npx expo start
-   ```
-3. Install **Expo Go** on your phone and scan the QR code.
+## How groups work
+- Each phone creates its own Nostr identity key (secp256k1/Schnorr). Each group has a random 256-bit key that lives only inside the invite.
+- Updates are encrypted with XChaCha20-Poly1305 under the group key, signed, and posted to free public Nostr relays
+  (`relay.damus.io`, `nos.lol`, `relay.primal.net`, `offchain.pub`). Members subscribe to the group's tag and decrypt on their phones.
+- Relays can see that an anonymous key posted something and when, but not the content. Anyone holding the invite can read the
+  group, and there's no way to revoke someone. To remove a person, start a new group.
+- Sharing controls (in Groups): meals on/off; weight change in kg, % only, or hidden.
 
-## Build installable apps (free Expo account)
+## Build the APK (GitHub Actions)
+Every push to `main` builds a release APK. Open **Actions → Build Android APK → latest run → Artifacts → nutramax-apk**.
+It's signed with a test key: fine for your phone and friends, not for the Play Store.
+
+## Run locally
+Voice input needs a native module, so **Expo Go can't run this app any more**. Use a development build:
 ```bash
-npm install -g eas-cli
-eas login
-eas build:configure
+npm install
+npx expo install --fix
+npx expo run:android      # needs Android Studio / SDK
 ```
-- **Android APK** (side-load or share): `npm run build:apk`
-- **Play Store (AAB)**: `npm run build:android`, then `eas submit -p android`. A Google Play developer account costs a one-time US$25.
-- **iOS**: `npm run build:ios`, then `eas submit -p ios`. Apple charges US$99/year for a developer account, which is
-  required for TestFlight/App Store and for installing on an iPhone outside Expo Go.
 
-Before you publish, change `com.yourname.thali` in `app.json` to your own ID, and add `icon` / `splash` images in `app.json`.
+## Build with EAS (optional)
+```bash
+npm install -g eas-cli && eas login
+npm run build:apk          # Android APK
+npm run build:ios          # iOS, needs an Apple Developer account (US$99/year)
+```
 
 ## Project layout
 ```
-App.js                    navigation (tabs + stack), onboarding gate
+App.js                    navigation (tabs + stack), providers
 src/store.js              on-device state + persistence
-src/calc.js               BMR/TDEE, targets, trend weight, adaptive expenditure
+src/calc.js               BMR/TDEE, targets, micronutrient targets, trend weight, adaptive expenditure
 src/foods.js              built-in food list + local search
-src/openfoodfacts.js      barcode lookup + online search
-src/components/ui.js      buttons, chips, ring, bars, charts (react-native-svg)
-src/screens/*             Onboarding, Diary, AddFood, FoodDetail, Scanner, CustomFood, Progress, Settings
+src/foodsMicro.js         micronutrients for the built-in foods
+src/voice.js              spoken sentence → food items parser
+src/openfoodfacts.js      barcode lookup + online search (macros and label micros)
+src/groups/crypto.js      identity keys, group encryption, event signing, invites
+src/groups/relay.js       minimal Nostr relay client (WebSocket)
+src/groups/sync.js        group sync engine (status, chat)
+src/screens/*             Onboarding, Diary, AddFood, FoodDetail, Scanner, CustomFood, Voice, Micros,
+                          Progress, Groups, GroupDetail, QRScan, Settings
 ```
 
-## Notes
-- Built-in values are typical home-style averages. Recipes vary, especially in oil and ghee. Create your own versions for foods you eat often.
-- Open Food Facts data is under the ODbL licence. The About screen gives attribution; keep it if you publish.
-- AI photo food recognition is left out because every vision API costs money per request.
+## Data sources and notes
+- Built-in food values (macros and micros) are typical home-style averages estimated from IFCT 2017 and USDA references.
+  They are not imported from a dataset; recipes vary, especially in oil, ghee and salt.
+- Packaged foods come from Open Food Facts (ODbL licence; attribution in the About section). Micronutrients show only when the label lists them.
+- Speech recognition uses the phone's own service (Google on Android, Apple on iOS), which may process audio online.
 - Not medical advice.

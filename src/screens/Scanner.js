@@ -61,7 +61,7 @@ export default function Scanner({ navigation, route }) {
         </View>
       ) : (
         <View style={[S.card, { marginTop: 16 }]}>
-          <Text style={[S.body, { marginBottom: 12 }]}>Thali needs the camera to read barcodes. Nothing is recorded or uploaded.</Text>
+          <Text style={[S.body, { marginBottom: 12 }]}>Nutramax needs the camera to read barcodes. Nothing is recorded or uploaded.</Text>
           <Button title="Allow camera" onPress={requestPerm} />
         </View>
       )}

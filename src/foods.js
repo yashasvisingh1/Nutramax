@@ -1,3 +1,5 @@
+import { microFor } from './foodsMicro';
+
 // Built-in offline food list. Values are per 100 g (or 100 ml) and are typical
 // averages for home-style preparations (IFCT / USDA style references). Recipes
 // vary a lot, so treat them as estimates and add your own custom foods freely.
@@ -185,6 +187,7 @@ export const FOODS = RAW.map(([name, kcal, protein, carbs, fat, fiber, sv], i) =
   fat,
   fiber,
   source: 'builtin',
+  micro: microFor(name),
   servings: sv.split('|').map((s) => {
     const [label, g] = s.split(':');
     return { label, g: Number(g) };

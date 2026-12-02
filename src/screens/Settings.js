@@ -33,7 +33,7 @@ export default function Settings({ navigation }) {
 
   const exportData = async () => {
     try {
-      await Share.share({ title: 'Thali backup', message: JSON.stringify({ app: 'thali', v: 1, exported: new Date().toISOString(), ...state }) });
+      await Share.share({ title: 'Nutramax backup', message: JSON.stringify({ app: 'nutramax', v: 1, exported: new Date().toISOString(), ...state }) });
     } catch (e) {
       Alert.alert('Export failed', String(e.message || e));
     }
@@ -42,13 +42,13 @@ export default function Settings({ navigation }) {
   const doImport = () => {
     try {
       const obj = JSON.parse(importText.trim());
-      if (obj.app !== 'thali' || !obj.profile) throw new Error('Not a Thali backup');
+      if (!['nutramax', 'thali'].includes(obj.app) || !obj.profile) throw new Error('Not a Nutramax backup');
       Alert.alert('Replace all data?', 'This overwrites everything on this phone with the backup.', [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Replace', style: 'destructive', onPress: () => { const { app, v, exported, ...rest } = obj; importAll(rest); setImportText(''); } },
       ]);
     } catch (e) {
-      Alert.alert('Import failed', 'Paste the full text of a Thali backup.');
+      Alert.alert('Import failed', 'Paste the full text of a Nutramax backup.');
     }
   };
 
@@ -65,7 +65,7 @@ export default function Settings({ navigation }) {
               <Chip key={r} label={r === 0 ? 'Maintain' : `${r > 0 ? '+' : ''}${r}`} active={p.rateKgWeek === r} onPress={() => changeProfile({ rateKgWeek: r, goal: r < 0 ? 'lose' : r > 0 ? 'gain' : 'maintain' })} />
             ))}
           </View>
-          <Text style={[S.label, { marginTop: 8, marginBottom: 8 }]}>Activity (only resets the estimate before Thali has learned it)</Text>
+          <Text style={[S.label, { marginTop: 8, marginBottom: 8 }]}>Activity (only resets the estimate before Nutramax has learned it)</Text>
           {ACTIVITY.map((a) => (
             <Chip key={a.key} label={a.label} active={p.activity === a.key} onPress={() => changeProfile({ activity: a.key })} />
           ))}
@@ -125,7 +125,7 @@ export default function Settings({ navigation }) {
         <View style={S.card}>
           <Text style={S.h2}>Backup</Text>
           <Text style={[S.label, { marginBottom: 10 }]}>
-            Your data lives only on this phone. Export sends a backup you can save to Drive, Notes or WhatsApp; paste it here on a new phone to restore.
+            Your data lives only on this phone. Export sends a backup you can save to Drive, Notes or WhatsApp; paste it here on a new phone to restore. The backup includes your group keys, so keep it private.
           </Text>
           <Button title="Export backup" onPress={exportData} style={{ marginBottom: 10 }} />
           <TextInput style={[S.input, { minHeight: 80, textAlignVertical: 'top', marginBottom: 8 }]} multiline placeholder="Paste backup text to restore" value={importText} onChangeText={setImportText} />
@@ -136,7 +136,7 @@ export default function Settings({ navigation }) {
           <Text style={S.h2}>About</Text>
           <Text style={[S.label, { marginTop: 6 }]}>
             Packaged food and barcode data from Open Food Facts, available under the Open Database License. Built-in food values are typical
-            averages. Thali is not medical advice.
+            averages. Nutramax is not medical advice.
           </Text>
           <Pressable onPress={() => Linking.openURL('https://world.openfoodfacts.org')}>
             <Text style={{ color: C.brand, marginTop: 6 }}>openfoodfacts.org</Text>

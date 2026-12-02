@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useRef, useState, useCallb
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { today } from './calc';
 
-const KEY = 'thali.v1';
+const KEY = 'nutramax.v1';
 const Ctx = createContext(null);
 
 const EMPTY = {
@@ -16,6 +16,10 @@ const EMPTY = {
   recents: [], // food snapshots, newest first
   lastCheckin: null,
   checkins: [], // { date, tdee, kcal }
+  identity: null, // { sk, pk } Nostr key for groups (never leaves the phone except in your own backup)
+  groups: [], // { key, tag, name, relays, joinedAt }
+  groupData: {}, // { [tag]: { members: { [pk]: { name, status, at } }, messages: [...] } }
+  share: { meals: true, weight: 'kg' }, // weight: 'kg' | 'pct' | 'off'
 };
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -95,6 +99,14 @@ export function StoreProvider({ children }) {
       return f;
     },
     removeCustomFood: (id) => update((s) => ({ customFoods: s.customFoods.filter((f) => f.id !== id) })),
+    addGroup: (g) =>
+      update((s) => (s.groups.some((x) => x.tag === g.tag) ? {} : { groups: [...s.groups, g] })),
+    removeGroup: (tag) =>
+      update((s) => {
+        const groupData = { ...s.groupData };
+        delete groupData[tag];
+        return { groups: s.groups.filter((g) => g.tag !== tag), groupData };
+      }),
     importAll: (obj) => setState({ ...EMPTY, ...obj }),
     resetAll: () => setState(EMPTY),
   };

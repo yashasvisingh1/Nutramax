@@ -1,6 +1,6 @@
 {
-  "name": "thali",
-  "version": "1.0.0",
+  "name": "nutramax",
+  "version": "1.1.0",
   "main": "index.js",
   "private": true,
   "scripts": {
@@ -12,15 +12,21 @@
     "build:ios": "eas build -p ios --profile production"
   },
   "dependencies": {
+    "@noble/ciphers": "0.5.3",
+    "@noble/curves": "1.4.2",
+    "@noble/hashes": "1.4.0",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-navigation/bottom-tabs": "^7.4.0",
     "@react-navigation/native": "^7.1.0",
     "@react-navigation/native-stack": "^7.3.0",
     "expo": "~54.0.0",
     "expo-camera": "~17.0.0",
+    "expo-crypto": "~15.0.0",
+    "expo-speech-recognition": "^2.1.0",
     "expo-status-bar": "~3.0.0",
     "react": "19.1.0",
     "react-native": "0.81.5",
+    "react-native-qrcode-svg": "^6.3.2",
     "react-native-safe-area-context": "~5.6.0",
     "react-native-screens": "~4.16.0",
     "react-native-svg": "15.12.1"

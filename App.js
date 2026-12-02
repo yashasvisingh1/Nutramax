@@ -15,6 +15,12 @@ import Scanner from './src/screens/Scanner';
 import CustomFood from './src/screens/CustomFood';
 import Progress from './src/screens/Progress';
 import Settings from './src/screens/Settings';
+import Voice from './src/screens/Voice';
+import Micros from './src/screens/Micros';
+import Groups from './src/screens/Groups';
+import GroupDetail from './src/screens/GroupDetail';
+import QRScan from './src/screens/QRScan';
+import { GroupsProvider } from './src/groups/sync';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -35,6 +41,7 @@ function Tabs() {
     >
       <Tab.Screen name="Diary" component={Diary} options={{ tabBarIcon: icon('◉') }} />
       <Tab.Screen name="Progress" component={Progress} options={{ tabBarIcon: icon('↗') }} />
+      <Tab.Screen name="Groups" component={Groups} options={{ tabBarIcon: icon('◎') }} />
       <Tab.Screen name="Settings" component={Settings} options={{ tabBarIcon: icon('≡') }} />
     </Tab.Navigator>
   );
@@ -57,6 +64,10 @@ function Root() {
       <Stack.Screen name="FoodDetail" component={FoodDetail} options={{ title: '' }} />
       <Stack.Screen name="Scanner" component={Scanner} options={{ title: 'Scan barcode' }} />
       <Stack.Screen name="CustomFood" component={CustomFood} options={{ title: 'Create food' }} />
+      <Stack.Screen name="Voice" component={Voice} options={{ title: 'Speak a meal' }} />
+      <Stack.Screen name="Micros" component={Micros} options={{ title: 'Micronutrients' }} />
+      <Stack.Screen name="GroupDetail" component={GroupDetail} options={{ title: 'Group' }} />
+      <Stack.Screen name="QRScan" component={QRScan} options={{ title: 'Scan invite' }} />
     </Stack.Navigator>
   );
 }
@@ -65,10 +76,12 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <StoreProvider>
-        <NavigationContainer theme={theme}>
-          <StatusBar style="dark" />
-          <Root />
-        </NavigationContainer>
+        <GroupsProvider>
+          <NavigationContainer theme={theme}>
+            <StatusBar style="dark" />
+            <Root />
+          </NavigationContainer>
+        </GroupsProvider>
       </StoreProvider>
     </SafeAreaProvider>
   );

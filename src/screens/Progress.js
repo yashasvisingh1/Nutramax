@@ -71,7 +71,7 @@ export default function Progress() {
           ) : (
             <Text style={[S.body, { marginTop: 4 }]}>
               Still learning your metabolism. Needs 7+ fully logged days and 4+ weigh-ins in the last 3 weeks (now {est.intakeDays} days,{' '}
-              {est.weighIns} weigh-ins). Until then Thali uses the formula estimate.
+              {est.weighIns} weigh-ins). Until then Nutramax uses the formula estimate.
             </Text>
           )}
           <Text style={[S.label, { marginTop: 10, marginBottom: 12 }]}>

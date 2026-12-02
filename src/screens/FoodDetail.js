@@ -3,7 +3,7 @@ import { ScrollView, View, Text, TextInput } from 'react-native';
 import { useStore } from '../store';
 import { C, S, MEALS } from '../theme';
 import { Button, Chip } from '../components/ui';
-import { scale } from '../calc';
+import { scale, MICROS } from '../calc';
 
 export function backToDiary(navigation) {
   if (typeof navigation.popTo === 'function') navigation.popTo('Tabs');
@@ -84,6 +84,25 @@ export default function FoodDetail({ navigation, route }) {
           ))}
         </View>
       </View>
+
+      {n.micro ? (
+        <View style={[S.card, { marginHorizontal: 0 }]}>
+          <Text style={[S.h2, { marginBottom: 6 }]}>Micronutrients</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+            {MICROS.filter((m) => n.micro[m.key] != null).map((m) => (
+              <View key={m.key} style={{ width: '50%', paddingVertical: 3 }}>
+                <Text style={S.label}>{m.label}</Text>
+                <Text style={[S.body, { fontWeight: '600' }]}>
+                  {n.micro[m.key]} {m.unit}
+                </Text>
+              </View>
+            ))}
+          </View>
+          {food.source === 'off' && <Text style={[S.label, { marginTop: 6 }]}>Only the nutrients on this product's label are shown.</Text>}
+        </View>
+      ) : (
+        <Text style={[S.label, { marginBottom: 12 }]}>No micronutrient data for this food.</Text>
+      )}
 
       <Text style={[S.label, { marginBottom: 6 }]}>Meal</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 12 }}>

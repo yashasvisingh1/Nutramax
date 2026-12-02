@@ -32,6 +32,47 @@ export function targetsFrom(tdee, p) {
   return { kcal, protein, carbs, fat, fiber, waterMl: Math.round(p.weightKg * 35 / 250) * 250 };
 }
 
+// ---------- micronutrients ----------
+// Daily goals follow ICMR-NIN 2020 RDAs for Indian adults; limits follow WHO/ICMR advice.
+// type "goal" = aim to reach, "limit" = try to stay under.
+export const MICROS = [
+  { key: 'sugar', label: 'Sugar (total)', unit: 'g', type: 'limit', t: (p, kcal) => Math.round((kcal * 0.1) / 4) },
+  { key: 'satFat', label: 'Saturated fat', unit: 'g', type: 'limit', t: (p, kcal) => Math.round((kcal * 0.1) / 9) },
+  { key: 'chol', label: 'Cholesterol', unit: 'mg', type: 'limit', t: () => 300 },
+  { key: 'sodium', label: 'Sodium', unit: 'mg', type: 'limit', t: () => 2000 },
+  { key: 'potassium', label: 'Potassium', unit: 'mg', type: 'goal', t: () => 3500 },
+  { key: 'calcium', label: 'Calcium', unit: 'mg', type: 'goal', t: () => 1000 },
+  { key: 'iron', label: 'Iron', unit: 'mg', type: 'goal', t: (p) => (p.sex === 'male' ? 19 : 29) },
+  { key: 'magnesium', label: 'Magnesium', unit: 'mg', type: 'goal', t: (p) => (p.sex === 'male' ? 440 : 370) },
+  { key: 'zinc', label: 'Zinc', unit: 'mg', type: 'goal', t: (p) => (p.sex === 'male' ? 17 : 13.2) },
+  { key: 'vitA', label: 'Vitamin A', unit: 'µg', type: 'goal', t: (p) => (p.sex === 'male' ? 1000 : 840) },
+  { key: 'vitC', label: 'Vitamin C', unit: 'mg', type: 'goal', t: (p) => (p.sex === 'male' ? 80 : 65) },
+  { key: 'vitD', label: 'Vitamin D', unit: 'µg', type: 'goal', t: () => 15 },
+  { key: 'b12', label: 'Vitamin B12', unit: 'µg', type: 'goal', t: () => 2.5 },
+  { key: 'folate', label: 'Folate', unit: 'µg', type: 'goal', t: (p) => (p.sex === 'male' ? 300 : 220) },
+];
+export const MICRO_KEYS = MICROS.map((m) => m.key);
+
+export function microTargets(profile, kcal) {
+  const out = {};
+  for (const m of MICROS) out[m.key] = m.t(profile, kcal);
+  return out;
+}
+
+export function microTotals(entries = []) {
+  const sum = {};
+  for (const k of MICRO_KEYS) sum[k] = 0;
+  let withData = 0;
+  for (const e of entries) {
+    if (!e.micro) continue;
+    withData++;
+    for (const k of MICRO_KEYS) sum[k] += e.micro[k] || 0;
+  }
+  return { sum, withData, total: entries.length };
+}
+
+const round = (v) => (v >= 100 ? Math.round(v) : +v.toFixed(v >= 10 ? 1 : 2));
+
 // ---------- dates ----------
 export const pad = (n) => String(n).padStart(2, '0');
 export const dkey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -77,7 +118,16 @@ export function scale(food, grams) {
     carbs: +(food.carbs * k).toFixed(1),
     fat: +(food.fat * k).toFixed(1),
     fiber: +((food.fiber || 0) * k).toFixed(1),
+    ...(food.micro ? { micro: scaleMicro(food.micro, k) } : {}),
   };
+}
+
+function scaleMicro(micro, k) {
+  const out = {};
+  for (const key of MICRO_KEYS) {
+    if (micro[key] != null) out[key] = round(micro[key] * k);
+  }
+  return out;
 }
 
 // ---------- weight trend (exponentially smoothed, like MacroFactor/Hacker's Diet) ----------

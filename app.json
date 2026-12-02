@@ -1,25 +1,35 @@
 {
   "expo": {
-    "name": "Thali",
-    "slug": "thali",
-    "version": "1.0.0",
+    "name": "Nutramax",
+    "slug": "nutramax",
+    "version": "1.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "backgroundColor": "#FBF7F0",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.yourname.thali",
+      "bundleIdentifier": "com.yashasvisingh1.nutramax",
       "infoPlist": {
-        "NSCameraUsageDescription": "Thali uses the camera to scan food barcodes."
+        "NSCameraUsageDescription": "Nutramax uses the camera to scan food barcodes and group invite QR codes.",
+        "NSMicrophoneUsageDescription": "Nutramax uses the microphone so you can speak your meals.",
+        "NSSpeechRecognitionUsageDescription": "Nutramax turns your speech into a food log."
       }
     },
     "android": {
-      "package": "com.yourname.thali",
-      "permissions": ["android.permission.CAMERA"]
+      "package": "com.yashasvisingh1.nutramax",
+      "permissions": ["android.permission.CAMERA", "android.permission.RECORD_AUDIO"]
     },
     "plugins": [
-      ["expo-camera", { "cameraPermission": "Thali uses the camera to scan food barcodes." }]
+      ["expo-camera", { "cameraPermission": "Nutramax uses the camera to scan food barcodes and group invite QR codes." }],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Nutramax uses the microphone so you can speak your meals.",
+          "speechRecognitionPermission": "Nutramax turns your speech into a food log.",
+          "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox"]
+        }
+      ]
     ]
   }
 }

@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { ScrollView, View, Text, TextInput } from 'react-native';
+import { ScrollView, View, Text, TextInput, Pressable } from 'react-native';
 import { useStore } from '../store';
 import { C, S } from '../theme';
 import { Button, Chip } from '../components/ui';
+import { MICROS } from '../calc';
 
 const NUTS = [
   ['kcal', 'Calories (kcal)'],
@@ -21,6 +22,8 @@ export default function CustomFood({ navigation, route }) {
   const [svG, setSvG] = useState('100');
   const [basis, setBasis] = useState('100g');
   const [v, setV] = useState({ kcal: '', protein: '', carbs: '', fat: '', fiber: '' });
+  const [mv, setMv] = useState({});
+  const [showMicro, setShowMicro] = useState(false);
 
   const g = parseFloat(svG) || 0;
   const valid = name.trim() && Number(v.kcal) > 0 && g > 0;
@@ -37,6 +40,11 @@ export default function CustomFood({ navigation, route }) {
       carbs: num(v.carbs),
       fat: num(v.fat),
       fiber: num(v.fiber),
+      micro: (() => {
+        const m = {};
+        for (const { key } of MICROS) if (String(mv[key] ?? '').trim() !== '') m[key] = +((parseFloat(String(mv[key]).replace(',', '.')) || 0) * k).toFixed(3);
+        return Object.keys(m).length ? m : undefined;
+      })(),
       servings: [{ label: svLabel.trim() || '1 serving', g }, ...(g !== 100 ? [{ label: '100 g', g: 100 }] : [])],
     });
     if (date) navigation.replace('FoodDetail', { food, date, meal });
@@ -67,6 +75,19 @@ export default function CustomFood({ navigation, route }) {
           <TextInput style={[S.input, { width: 110, textAlign: 'right' }]} keyboardType="decimal-pad" value={v[k]} onChangeText={(x) => setV({ ...v, [k]: x })} placeholder="0" />
         </View>
       ))}
+
+      <Pressable onPress={() => setShowMicro(!showMicro)} style={{ paddingVertical: 12 }}>
+        <Text style={{ color: C.brand, fontWeight: '700' }}>{showMicro ? '− Hide micronutrients' : '+ Add micronutrients (optional)'}</Text>
+      </Pressable>
+      {showMicro &&
+        MICROS.map((m) => (
+          <View key={m.key} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+            <Text style={[S.body, { flex: 1 }]}>
+              {m.label} ({m.unit})
+            </Text>
+            <TextInput style={[S.input, { width: 110, textAlign: 'right' }]} keyboardType="decimal-pad" value={mv[m.key] || ''} onChangeText={(x) => setMv({ ...mv, [m.key]: x })} placeholder="—" />
+          </View>
+        ))}
 
       <Button title={date ? 'Save and log' : 'Save food'} disabled={!valid} onPress={save} style={{ marginTop: 12 }} />
     </ScrollView>

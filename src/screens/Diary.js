@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useStore } from '../store';
 import { C, S, MEALS } from '../theme';
 import { Ring, MacroBar, Button } from '../components/ui';
-import { today, addDays, prettyDate, totals } from '../calc';
+import { today, addDays, prettyDate, totals, MICROS, microTargets, microTotals } from '../calc';
 
 export default function Diary({ navigation }) {
   const { state, removeEntry, addWater, logWeight, copyDay } = useStore();
@@ -15,6 +15,9 @@ export default function Diary({ navigation }) {
   const tot = totals(day.entries);
   const left = t.kcal - Math.round(tot.kcal);
   const weightToday = state.weights[date];
+  const mt = microTargets(state.profile, t.kcal);
+  const mx = microTotals(day.entries);
+  const highlights = ['sodium', 'sugar', 'iron', 'calcium'].map((k) => MICROS.find((m) => m.key === k));
 
   const confirmDelete = (e) =>
     Alert.alert('Remove entry?', e.name, [
@@ -55,6 +58,19 @@ export default function Diary({ navigation }) {
           Eaten {Math.round(tot.kcal)} of {t.kcal} kcal
         </Text>
 
+        <Pressable
+          onPress={() => navigation.navigate('Voice', { date })}
+          style={({ pressed }) => [S.card, { flexDirection: 'row', alignItems: 'center', backgroundColor: pressed ? C.brandSoft : C.card }]}
+        >
+          <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.brand, alignItems: 'center', justifyContent: 'center', marginRight: 12 }}>
+            <View style={{ width: 12, height: 18, borderRadius: 6, backgroundColor: '#fff' }} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={S.h2}>Speak a meal</Text>
+            <Text style={S.label}>"2 rotis and a katori of dal for lunch"</Text>
+          </View>
+        </Pressable>
+
         {MEALS.map((meal) => {
           const items = day.entries.filter((e) => e.meal === meal);
           const mk = Math.round(totals(items).kcal);
@@ -91,6 +107,27 @@ export default function Diary({ navigation }) {
         {day.entries.length === 0 && (state.logs[addDays(date, -1)]?.entries?.length || 0) > 0 && (
           <Button title="Copy previous day's meals" kind="ghost" style={{ marginHorizontal: 16, marginBottom: 12 }} onPress={() => copyDay(addDays(date, -1), date)} />
         )}
+
+        <Pressable onPress={() => navigation.navigate('Micros', { date })} style={S.card}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 }}>
+            <Text style={S.h2}>Micronutrients</Text>
+            <Text style={{ color: C.brand, fontWeight: '700' }}>All 14 ›</Text>
+          </View>
+          {highlights.map((m) => {
+            const v = mx.sum[m.key] || 0;
+            const pct = mt[m.key] ? v / mt[m.key] : 0;
+            const bad = m.type === 'limit' ? pct > 1 : false;
+            return (
+              <View key={m.key} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>
+                <Text style={[S.label, { width: 92 }]}>{m.label.replace(' (total)', '')}</Text>
+                <View style={{ flex: 1, height: 6, backgroundColor: C.line, borderRadius: 3, marginHorizontal: 8 }}>
+                  <View style={{ width: `${Math.min(100, pct * 100)}%`, height: 6, borderRadius: 3, backgroundColor: bad ? C.danger : m.type === 'limit' ? C.carbs : C.fat }} />
+                </View>
+                <Text style={[S.label, { width: 44, textAlign: 'right' }]}>{Math.round(pct * 100)}%</Text>
+              </View>
+            );
+          })}
+        </Pressable>
 
         <View style={S.card}>
           <Text style={S.h2}>Water</Text>

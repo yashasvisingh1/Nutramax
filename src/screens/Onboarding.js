@@ -54,7 +54,7 @@ export default function Onboarding() {
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
-          <Text style={[S.h1, { fontSize: 34 }]}>Thali</Text>
+          <Text style={[S.h1, { fontSize: 34 }]}>Nutramax</Text>
           <Text style={[S.body, { color: C.sub, marginBottom: 24 }]}>
             A free calorie and macro coach. Everything stays on your phone.
           </Text>
@@ -125,7 +125,7 @@ export default function Onboarding() {
                 Protein {plan.targets.protein} g · Carbs {plan.targets.carbs} g · Fat {plan.targets.fat} g
               </Text>
               <Text style={[S.label, { marginTop: 8 }]}>
-                Estimated maintenance: {plan.tdee} kcal. Thali refines this from your logs and weigh-ins, so keep logging and
+                Estimated maintenance: {plan.tdee} kcal. Nutramax refines this from your logs and weigh-ins, so keep logging and
                 weigh in most mornings.
               </Text>
             </View>
