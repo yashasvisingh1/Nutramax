@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "Thali",
+    "slug": "thali",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "backgroundColor": "#FBF7F0",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.yourname.thali",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Thali uses the camera to scan food barcodes."
+      }
+    },
+    "android": {
+      "package": "com.yourname.thali",
+      "permissions": ["android.permission.CAMERA"]
+    },
+    "plugins": [
+      ["expo-camera", { "cameraPermission": "Thali uses the camera to scan food barcodes." }]
+    ]
+  }
+}
