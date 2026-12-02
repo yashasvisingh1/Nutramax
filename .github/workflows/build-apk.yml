@@ -17,7 +17,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
       - name: Install dependencies
         run: |
           npm install
@@ -25,7 +24,11 @@ jobs:
       - name: Generate native Android project
         run: npx expo prebuild -p android --no-install
       - name: Build release APK
-        run: cd android && ./gradlew assembleRelease --no-daemon
+        env:
+          NODE_ENV: production
+        run: |
+          echo "Using Android SDK at $ANDROID_HOME"
+          cd android && ./gradlew assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: thali-apk
